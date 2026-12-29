@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b0d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<title>MSJteam Drag Meter</title>
+<style>
+:root{color-scheme:dark;--bg:#080b0d;--panel:#111719;--line:#263238;--muted:#91a0a5;--green:#a6ff4d;--red:#ff5d5d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203027 0,#080b0d 48%);color:#f4f7f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:620px;margin:auto;padding:20px 16px 34px}.brand{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 20px}.brand small{color:var(--green);letter-spacing:2px;font-weight:800}.brand h1{font-size:25px;margin:3px 0 0;letter-spacing:-.8px}.pill{font-size:11px;border:1px solid var(--line);padding:7px 10px;border-radius:20px;color:var(--muted)}.pill.good{color:var(--green);border-color:#496b31}
+.card{background:linear-gradient(145deg,#151d1f,#0e1315);border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:13px;box-shadow:0 12px 35px #0003}.speed{text-align:center;padding:25px 12px 20px}.speednum{font-size:clamp(64px,18vw,88px);font-weight:750;letter-spacing:-5px;font-variant-numeric:tabular-nums}.unit{color:var(--muted);font-size:14px}.eyebrow{font-size:10px;letter-spacing:1.6px;color:var(--muted);font-weight:800}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#0a1012;border:1px solid #202b2f;border-radius:13px;padding:13px}.metric b{display:block;font-size:23px;margin:5px 0;font-variant-numeric:tabular-nums}.metric span{font-size:11px;color:var(--muted)}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sectionhead h2{font-size:15px;margin:0}.select,button,input{font:inherit}.select{background:#0a1012;color:white;border:1px solid var(--line);padding:12px;border-radius:11px;width:100%;margin:9px 0 14px}.btn{width:100%;border:0;border-radius:13px;padding:16px;font-weight:850;letter-spacing:.4px;background:var(--green);color:#10150d}.btn.stop{background:var(--red);color:#160909}.btn:disabled{opacity:.4}.subbtn{background:#1c282b;color:#dce7e2;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-weight:650}.twobtn{display:flex;gap:9px}.twobtn>*{flex:1}.note{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 2px 0}.status{font-size:12px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;gap:8px}.tabs{display:flex;gap:7px;margin:14px 0}.tab{flex:1;padding:11px 5px;background:#101719;color:#aab8b5;border:1px solid var(--line);border-radius:10px;font-weight:700}.tab.active{color:var(--green);border-color:#567c36}.run{padding:13px 0;border-top:1px solid var(--line)}.run:first-child{border:0}.run strong{display:block;margin-bottom:5px}.run small{color:var(--muted)}.empty{color:var(--muted);font-size:13px;text-align:center;padding:20px 0}.hidden{display:none!important}label{font-size:12px;color:var(--muted)}input{background:#0a1012;color:#fff;border:1px solid var(--line);padding:11px;border-radius:9px;width:100%;margin:6px 0 12px}
+</style>
+</head>
+<body><main>
+<header class="brand"><div><small>MSJTEAM</small><h1>DRAG METER</h1></div><div class="pill" id="gpsPill">GPS OFF</div></header>
+<section id="drive">
+<div class="card speed"><div class="eyebrow">GPS LIVE SPEED</div><div class="speednum" id="speed">0.0</div><div class="unit">km/h</div></div>
+<div class="metrics">
+<div class="metric"><span>MAX SPEED</span><b id="maxSpeed">0.0</b><span>km/h</span></div>
+<div class="metric"><span>GPS ACCURACY</span><b id="accuracy">—</b><span>horizontal metres</span></div>
+<div class="metric"><span>ELAPSED TIME</span><b id="elapsed">0.000</b><span>seconds</span></div>
+<div class="metric"><span>DISTANCE</span><b id="distance">0.0</b><span>metres</span></div>
+</div>
+<div class="card" style="margin-top:13px">
+<div class="sectionhead"><h2>Measurement mode</h2><span class="eyebrow">GPS TIMING</span></div>
+<select class="select" id="mode"><option value="speed60">0–60 km/h</option><option value="speed100" selected>0–100 km/h</option><option value="speed150">0–150 km/h</option><option value="dist201">201 meter</option><option value="dist402">402 meter</option></select>
+<button class="btn" id="recordBtn" disabled>START RECORDING</button>
+<div class="status"><span id="gpsStatus">Izinkan lokasi untuk memulai.</span><span id="sampleStatus">—</span></div>
+<p class="note">Start otomatis saat kecepatan GPS mencapai 5 km/jam. Hentikan di area tertutup yang aman. Jangan mengoperasikan HP saat berkendara.</p>
+</div>
+</section>
+<section id="history" class="hidden">
+<div class="card"><div class="sectionhead"><h2>Run history</h2><span class="eyebrow" id="runCount">0 RUNS</span></div><div id="runList" class="empty">Belum ada pengujian.</div>
+<div class="twobtn"><button class="subbtn" id="exportBtn">Export CSV</button><button class="subbtn" id="clearBtn">Hapus semua</button></div></div>
+<div class="card"><div class="sectionhead"><h2>Vehicle profile</h2></div>
+<label>Nama motor / konfigurasi</label><input id="vehicle" placeholder="Contoh: TS125 - PWK28 - CDI Map 1">
+<label>Catatan pengujian</label><input id="notes" placeholder="Contoh: sebelum ubah timing">
+<p class="note">Profil dan catatan ditempelkan ke run berikutnya.</p></div>
+</section>
+<div class="tabs"><button class="tab active" data-tab="drive">DRIVE</button><button class="tab" data-tab="history">RUNS</button></div>
+<p class="note">MSJteam Drag Meter V1 · PWA prototype. Data bergantung pada sensor lokasi iPhone, kondisi langit, izin Safari, dan interval pembaruan yang tidak dijamin tetap.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let watchId=null, recording=false, armed=true, startFix=null, lastFix=null, startTime=null, distanceM=0, maxKmh=0, samples=[], lastSampleAt=0, runs=JSON.parse(localStorage.getItem('msj_runs')||'[]');
+const modes={speed60:{label:'0–60 km/h',speed:60/3.6},speed100:{label:'0–100 km/h',speed:100/3.6},speed150:{label:'0–150 km/h',speed:150/3.6},dist201:{label:'201 meter',distance:201},dist402:{label:'402 meter',distance:402}};
+function setGPS(ok,msg,acc){$('gpsPill').textContent=ok?'GPS READY':'GPS OFF';$('gpsPill').classList.toggle('good',ok);$('gpsStatus').textContent=msg;$('accuracy').textContent=Number.isFinite(acc)?acc.toFixed(1):'—';$('recordBtn').disabled=!ok&&!recording;}
+function haversine(a,b){const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function fmt(n){return Number.isFinite(n)?n.toFixed(3):'—'}
+function updateUI(kmh,acc){$('speed').textContent=kmh.toFixed(1);$('maxSpeed').textContent=maxKmh.toFixed(1);$('distance').textContent=distanceM.toFixed(1);$('elapsed').textContent=startTime?( (Date.now()-startTime)/1000).toFixed(3):'0.000';}
+function startWatch(){if(!navigator.geolocation){setGPS(false,'Browser tidak mendukung geolocation.');return}
+watchId=navigator.geolocation.watchPosition(onPosition,err=>{setGPS(false,err.message||'GPS error');}, {enableHighAccuracy:true,maximumAge:0,timeout:15000});}
+function onPosition(pos){const c=pos.coords, t=pos.timestamp, acc=c.accuracy; if(acc<0||acc>50){setGPS(false,'Akurasi GPS terlalu rendah',acc);return}
+let speed=c.speed; if(speed==null||speed<0){speed=lastFix? haversine(lastFix,{lat:c.latitude,lon:c.longitude})/Math.max(.001,(t-lastFix.t)/1000):0}
+const kmh=Math.max(0,speed*3.6);setGPS(true,acc<=10?'GPS baik':`GPS aktif · ±${acc.toFixed(0)} m`,acc);
+if(!recording){updateUI(kmh,acc);return}
+const point={t,lat:c.latitude,lon:c.longitude,speed,acc};samples.push(point);$('sampleStatus').textContent=`${samples.length} samples`;
+if(!startTime){if(speed>=1.39){startTime=t;startFix=point;lastFix=point;maxKmh=kmh;distanceM=0;}}
+else{
+ const dt=(t-lastFix.t)/1000, step=haversine(lastFix,point);
+ if(dt>0&&dt<3&&step<40)distanceM+=step;
+ maxKmh=Math.max(maxKmh,kmh);lastFix=point;
+ const mode=modes[$('mode').value],elapsed=(t-startTime)/1000;
+ updateUI(kmh,acc);
+ if(mode.speed && speed>=mode.speed)finishRun(elapsed);
+ if(mode.distance && distanceM>=mode.distance)finishRun(elapsed);
+}
+}
+function begin(){if(!navigator.geolocation)return;recording=true;armed=true;startFix=null;lastFix=null;startTime=null;distanceM=0;maxKmh=0;samples=[];$('sampleStatus').textContent='0 samples';$('recordBtn').textContent='STOP & SAVE RUN';$('recordBtn').classList.add('stop');$('gpsStatus').textContent='Armed · menunggu gerakan';}
+function finishRun(elapsed=null){if(!recording)return;recording=false;const mode=modes[$('mode').value];const run={date:new Date().toISOString(),mode:mode.label,elapsed:elapsed, max:maxKmh,distance:distanceM,vehicle:$('vehicle').value,notes:$('notes').value,samples:samples.length,quality: samples.length>1?(samples.length-1)/((samples[samples.length-1].t-samples[0].t)/1000):0};runs.unshift(run);localStorage.setItem('msj_runs',JSON.stringify(runs));$('recordBtn').textContent='START RECORDING';$('recordBtn').classList.remove('stop');$('gpsStatus').textContent='Run tersimpan';$('sampleStatus').textContent=`${samples.length} samples`;renderRuns();}
+$('recordBtn').onclick=()=>recording?finishRun(startTime?(Date.now()-startTime)/1000:null):begin();
+function renderRuns(){$('runCount').textContent=`${runs.length} RUNS`;$('runList').innerHTML=runs.length?runs.map((r,i)=>`<div class="run"><strong>${escapeHTML(r.mode)} · ${r.elapsed==null?'Incomplete':r.elapsed.toFixed(3)+' s'}</strong><small>${new Date(r.date).toLocaleString()} · Max ${r.max.toFixed(1)} km/h · ${r.distance.toFixed(1)} m<br>${escapeHTML(r.vehicle||'No vehicle profile')} · ${r.samples} samples</small></div>`).join(''):'<div class="empty">Belum ada pengujian.</div>'}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('exportBtn').onclick=()=>{const cols=['date','mode','elapsed','max','distance','vehicle','notes','samples','quality'];const csv=[cols.join(','),...runs.map(r=>cols.map(k=>JSON.stringify(r[k]??'')).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='msjteam-runs.csv';a.click();URL.revokeObjectURL(a.href)};
+$('clearBtn').onclick=()=>{if(confirm('Hapus seluruh riwayat run?')){runs=[];localStorage.removeItem('msj_runs');renderRuns()}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('drive').classList.toggle('hidden',b.dataset.tab!=='drive');$('history').classList.toggle('hidden',b.dataset.tab!=='history');if(b.dataset.tab==='history')renderRuns()});
+startWatch();renderRuns();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
